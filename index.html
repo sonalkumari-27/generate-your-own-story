@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Story & Image Generator</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/generative-ai": "https://esm.run/@google/generative-ai"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="background-overlay"></div>
+    <div class="container">
+      <div class="header">
+        <h1>
+          <i class="fas fa-magic"></i>
+          AI Story & Image Creator
+        </h1>
+        <p class="subtitle">Transform your ideas into captivating stories and stunning visuals</p>
+      </div>
+
+      <div class="main-content">
+        <div class="input-section">
+          <div class="input-group">
+            <label for="story-input" class="input-label">
+              <i class="fas fa-pen-fancy"></i>
+              Enter your creative prompt
+            </label>
+            <textarea
+              id="story-input"
+              placeholder="Describe your story idea, characters, or scene..."
+              rows="4"
+            ></textarea>
+          </div>
+
+          <div class="button-group">
+            <button id="generate-story-btn" class="btn btn-primary">
+              <i class="fas fa-book"></i>
+              Generate Story
+            </button>
+            <button id="generate-image-btn" class="btn btn-secondary">
+              <i class="fas fa-image"></i>
+              Generate Image
+            </button>
+            <button id="generate-both-btn" class="btn btn-accent">
+              <i class="fas fa-sparkles"></i>
+              Generate Both
+            </button>
+            <button id="summarize-btn" class="btn btn-summary" style="display: none;">
+              <i class="fas fa-compress-alt"></i>
+              Summarize Story
+            </button>
+            <button id="plagiarism-check-btn" class="btn btn-plagiarism" style="display: none;">
+              <i class="fas fa-shield-alt"></i>
+              Check Originality
+            </button>
+          </div>
+
+          <div class="voice-settings" id="voice-settings">
+            <div class="voice-header">
+              <i class="fas fa-microphone"></i>
+              <span>Voice Settings</span>
+              <button id="toggle-voice-settings" class="toggle-btn">
+                <i class="fas fa-chevron-down"></i>
+              </button>
+            </div>
+            <div class="voice-controls" id="voice-controls" style="display: none;">
+              <div class="voice-control-group">
+                <label for="voice-select">Voice:</label>
+                <select id="voice-select" class="voice-select">
+                  <option value="">Loading voices...</option>
+                </select>
+              </div>
+              <div class="voice-control-group">
+                <label for="speech-rate">Speed:</label>
+                <input type="range" id="speech-rate" min="0.5" max="2" step="0.1" value="1" class="voice-slider">
+                <span id="rate-value">1x</span>
+              </div>
+              <div class="voice-control-group">
+                <label for="speech-pitch">Pitch:</label>
+                <input type="range" id="speech-pitch" min="0.5" max="2" step="0.1" value="1" class="voice-slider">
+                <span id="pitch-value">1x</span>
+              </div>
+              <div class="voice-control-group">
+                <label for="speech-volume">Volume:</label>
+                <input type="range" id="speech-volume" min="0" max="1" step="0.1" value="0.8" class="voice-slider">
+                <span id="volume-value">80%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="spinner" class="spinner-wrapper">
+          <div class="spinner">
+            <div class="spinner-ring"></div>
+            <div class="spinner-text">Creating magic...</div>
+          </div>
+        </div>
+
+        <div class="output-section">
+          <div id="story-output" class="output-card story-card">
+            <div class="card-header">
+              <h3><i class="fas fa-book-open"></i> Your Story</h3>
+              <div class="card-controls">
+                <button id="play-story-btn" class="control-btn" title="Read Story Aloud" style="display: none;">
+                  <i class="fas fa-play"></i>
+                </button>
+                <button id="pause-story-btn" class="control-btn" title="Pause Reading" style="display: none;">
+                  <i class="fas fa-pause"></i>
+                </button>
+                <button id="stop-story-btn" class="control-btn" title="Stop Reading" style="display: none;">
+                  <i class="fas fa-stop"></i>
+                </button>
+              </div>
+            </div>
+            <div class="card-content" id="story-content"></div>
+            <div id="story-summary" class="story-summary" style="display: none;">
+              <div class="summary-header">
+                <i class="fas fa-lightbulb"></i>
+                <span>20-Word Summary</span>
+                <button id="play-summary-btn" class="summary-play-btn" title="Read Summary Aloud" style="display: none;">
+                  <i class="fas fa-volume-up"></i>
+                </button>
+              </div>
+              <div class="summary-content" id="summary-text"></div>
+            </div>
+            <div id="plagiarism-results" class="plagiarism-results" style="display: none;">
+              <div class="plagiarism-header">
+                <i class="fas fa-search"></i>
+                <span>Originality Check Results</span>
+              </div>
+              <div class="plagiarism-content" id="plagiarism-content"></div>
+            </div>
+          </div>
+
+          <div id="image-output" class="output-card image-card">
+            <div class="card-header">
+              <h3><i class="fas fa-palette"></i> Generated Images</h3>
+            </div>
+            <div class="card-content" id="image-content"></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <p>
+          <i class="fas fa-heart"></i>
+          Crafted with AI • Story & Image Generator
+        </p>
+      </footer>
+    </div>
+    <script type="module" src="index.js"></script>
+  </body>
+</html>
